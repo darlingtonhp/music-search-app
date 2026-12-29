@@ -2,36 +2,68 @@
 
 namespace App\Http\Controllers;
 
-use Barryvanveen\Lastfm\Lastfm;
+use App\Http\Controllers\Concerns\InteractsWithLastfm;
+use Illuminate\Http\Request;
+use Throwable;
 
 class DashboardController extends Controller
 {
-    protected $lastfm;
+    use InteractsWithLastfm;
 
-    public function __construct(Lastfm $lastfm)
+    public function index(Request $request)
     {
-        $this->lastfm = $lastfm;
-    }
-    public function index()
-    {
-        try {
+        $validated = $request->validate([
+            'username' => ['nullable', 'string', 'max:100'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ]);
 
-            // Fetch top tracks
-            $topTracks = $this->lastfm->userTopTracks('darlingtonhp')->get();
+        $username = $this->username($request);
+        $limit = (int) ($validated['limit'] ?? 10);
 
-            // Fetch latest music
-            $tracks = $this->lastfm->userRecentTracks('AnyUsername')->get();
+        $props = [
+            'filters' => [
+                'username' => $username,
+                'limit' => $limit,
+            ],
+            'topTracks' => [],
+            'topArtists' => [],
+            'topAlbums' => [],
+            'recentTracks' => [],
+            'error' => null,
+            'hasApiKey' => filled(config('lastfm.api_key')),
+        ];
 
-            // Pass the data to the view
-            return inertia('Dashboard', [
-                'topTracks' => $topTracks,
-                'tracks' => $tracks,
-            ]);
-        } catch (\Exception $e) {
-            // Handle exception
-            return inertia('Dashboard', [
-                'error',
-            ]);
+        if (! $props['hasApiKey']) {
+            $props['error'] = 'Set LASTFM_API_KEY in your .env file to fetch data.';
+
+            return inertia('Dashboard', $props);
         }
+
+        if ($username === '') {
+            return inertia('Dashboard', $props);
+        }
+
+        try {
+            $props['topTracks'] = $this->normalizeTracks(
+                $this->lastfm()->userTopTracks($username)->limit($limit)->get()
+            );
+
+            $props['topArtists'] = $this->normalizeArtists(
+                $this->lastfm()->userTopArtists($username)->limit($limit)->get()
+            );
+
+            $props['topAlbums'] = $this->normalizeAlbums(
+                $this->lastfm()->userTopAlbums($username)->limit($limit)->get()
+            );
+
+            $props['recentTracks'] = $this->normalizeRecentTracks(
+                $this->lastfm()->userRecentTracks($username)->limit($limit)->get()
+            );
+        } catch (Throwable $exception) {
+            report($exception);
+            $props['error'] = 'Unable to fetch music data from Last.fm right now.';
+        }
+
+        return inertia('Dashboard', $props);
     }
 }

@@ -2,76 +2,53 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Album;
-use App\Http\Requests\StoreAlbumRequest;
-use App\Http\Requests\UpdateAlbumRequest;
-use Barryvanveen\Lastfm\Lastfm;
+use App\Http\Controllers\Concerns\InteractsWithLastfm;
+use Illuminate\Http\Request;
+use Throwable;
 
 class AlbumController extends Controller
 {
-    protected $lastfm;
+    use InteractsWithLastfm;
 
-    public function __construct(Lastfm $lastfm)
+    public function index(Request $request)
     {
-        $this->lastfm = $lastfm;
-    }
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        // Retrieve top albums using Last.fm API
-        $albums = $this->lastfm->userTopAlbums('AnyUsername')->get();
+        $validated = $request->validate([
+            'username' => ['nullable', 'string', 'max:100'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ]);
 
-        // Return view with albums data
-        return view('albums.index', compact('albums'));
-    }
+        $username = $this->username($request);
+        $limit = (int) ($validated['limit'] ?? 20);
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+        $props = [
+            'filters' => [
+                'username' => $username,
+                'limit' => $limit,
+            ],
+            'albums' => [],
+            'error' => null,
+            'hasApiKey' => filled(config('lastfm.api_key')),
+        ];
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreAlbumRequest $request)
-    {
-        //
-    }
+        if (! $props['hasApiKey']) {
+            $props['error'] = 'Set LASTFM_API_KEY in your .env file to fetch data.';
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Album $album)
-    {
-        //
-    }
+            return inertia('Album/Index', $props);
+        }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Album $album)
-    {
-        //
-    }
+        if ($username === '') {
+            return inertia('Album/Index', $props);
+        }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateAlbumRequest $request, Album $album)
-    {
-        //
-    }
+        try {
+            $props['albums'] = $this->normalizeAlbums(
+                $this->lastfm()->userTopAlbums($username)->limit($limit)->get()
+            );
+        } catch (Throwable $exception) {
+            report($exception);
+            $props['error'] = 'Unable to fetch albums from Last.fm right now.';
+        }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Album $album)
-    {
-        //
+        return inertia('Album/Index', $props);
     }
 }

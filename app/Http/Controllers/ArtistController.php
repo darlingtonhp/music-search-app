@@ -2,85 +2,53 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Artist;
-use App\Http\Requests\StoreArtistRequest;
-use App\Http\Requests\UpdateArtistRequest;
-use Barryvanveen\Lastfm\Lastfm;
+use App\Http\Controllers\Concerns\InteractsWithLastfm;
+use Illuminate\Http\Request;
+use Throwable;
 
 class ArtistController extends Controller
 {
-    protected $lastfm;
+    use InteractsWithLastfm;
 
-    public function __construct(Lastfm $lastfm)
+    public function index(Request $request)
     {
-        $this->lastfm = $lastfm;
-    }
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        try {
-            // Fetch top artists for a user 
-            $topArtists = $this->lastfm->userTopArtists('darlingtonhp')->get();
+        $validated = $request->validate([
+            'username' => ['nullable', 'string', 'max:100'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ]);
 
-            // Pass the data to the view
-            return inertia('ArtistIndex', [
-                'topArtists' => $topArtists,
-            ]);
-        } catch (\Exception $e) {
-            // Handle exception
-            return inertia('ArtistIndex', [
-                'error' => $e->getMessage(),
-            ]);
+        $username = $this->username($request);
+        $limit = (int) ($validated['limit'] ?? 20);
+
+        $props = [
+            'filters' => [
+                'username' => $username,
+                'limit' => $limit,
+            ],
+            'artists' => [],
+            'error' => null,
+            'hasApiKey' => filled(config('lastfm.api_key')),
+        ];
+
+        if (! $props['hasApiKey']) {
+            $props['error'] = 'Set LASTFM_API_KEY in your .env file to fetch data.';
+
+            return inertia('Artist/Index', $props);
         }
-    }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+        if ($username === '') {
+            return inertia('Artist/Index', $props);
+        }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreArtistRequest $request)
-    {
-        //
-    }
+        try {
+            $props['artists'] = $this->normalizeArtists(
+                $this->lastfm()->userTopArtists($username)->limit($limit)->get()
+            );
+        } catch (Throwable $exception) {
+            report($exception);
+            $props['error'] = 'Unable to fetch artists from Last.fm right now.';
+        }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Artist $artist)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Artist $artist)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateArtistRequest $request, Artist $artist)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Artist $artist)
-    {
-        //
+        return inertia('Artist/Index', $props);
     }
 }

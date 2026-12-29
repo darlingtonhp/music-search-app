@@ -1,45 +1,30 @@
-import GuestLayout from '@/Layouts/GuestLayout';
-import PrimaryButton from '@/Components/PrimaryButton';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { LINK_CLASS, Notice, SubmitButton } from "@/Components/AuthForm";
+import GuestLayout from "@/Layouts/GuestLayout";
+import { Head, Link, useForm } from "@inertiajs/react";
 
 export default function VerifyEmail({ status }) {
-    const { post, processing } = useForm({});
+  const { post, processing } = useForm({});
 
-    const submit = (e) => {
-        e.preventDefault();
+  const submit = (e) => {
+    e.preventDefault();
+    post(route("verification.send"));
+  };
 
-        post(route('verification.send'));
-    };
+  return (
+    <GuestLayout title="Check your email" subtitle="Click the link we sent you to verify your address. Didn't get it? We can send another.">
+      <Head title="Email verification" />
 
-    return (
-        <GuestLayout>
-            <Head title="Email Verification" />
+      {status === "verification-link-sent" && <Notice>A new verification link is on its way.</Notice>}
 
-            <div className="mb-4 text-sm text-gray-600 dark:text-gray-400">
-                Thanks for signing up! Before getting started, could you verify your email address by clicking on the
-                link we just emailed to you? If you didn't receive the email, we will gladly send you another.
-            </div>
+      <form onSubmit={submit}>
+        <SubmitButton processing={processing}>Resend verification email</SubmitButton>
+      </form>
 
-            {status === 'verification-link-sent' && (
-                <div className="mb-4 font-medium text-sm text-green-600 dark:text-green-400">
-                    A new verification link has been sent to the email address you provided during registration.
-                </div>
-            )}
-
-            <form onSubmit={submit}>
-                <div className="mt-4 flex items-center justify-between">
-                    <PrimaryButton disabled={processing}>Resend Verification Email</PrimaryButton>
-
-                    <Link
-                        href={route('logout')}
-                        method="post"
-                        as="button"
-                        className="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800"
-                    >
-                        Log Out
-                    </Link>
-                </div>
-            </form>
-        </GuestLayout>
-    );
+      <p className="mt-8 text-center text-sm">
+        <Link href={route("logout")} method="post" as="button" className={LINK_CLASS}>
+          Log out
+        </Link>
+      </p>
+    </GuestLayout>
+  );
 }

@@ -11,6 +11,7 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
     const { data, setData, patch, errors, processing, recentlySuccessful } = useForm({
         name: user.name,
         email: user.email,
+        lastfm_username: user.lastfm_username ?? '',
     });
 
     const submit = (e) => {
@@ -60,6 +61,19 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
                     />
 
                     <InputError className="mt-2" message={errors.email} />
+                </div>
+
+                <div>
+                    <InputLabel htmlFor="lastfm_username" value="Last.fm username" />
+
+                    <TextInput
+                        id="lastfm_username"
+                        className="mt-1 block w-full"
+                        value={data.lastfm_username}
+                        onChange={(e) => setData('lastfm_username', e.target.value)}
+                    />
+
+                    <InputError className="mt-2" message={errors.lastfm_username} />
                 </div>
 
                 {mustVerifyEmail && user.email_verified_at === null && (

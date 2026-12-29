@@ -1,43 +1,58 @@
-# Software Developer Graduate Traineee Practical Assessment. 
+# Music Search App
 
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+Break out of your listening rut. The app reads your Last.fm history, shows how much you repeat yourself, and suggests what to play next, with the reason for each suggestion.
 
+## The problem
 
-## About the project
-
-
-The task was to create a Music Search System using Laravel and React.
-The project owner uses Laravel 11 and harnessed the power of initial to design a full stack application using Laravel as the backend and reactjs as frontend of choice. This project did not encorporate any other databases except SQLite as required by the employer but will take this as a starting point to learn Laravel and React. The code will most propably not execute coz I broke something to do with Laravel file classes. I used the socialite package to intergrate Laravel with Google Auth. I also used the barryvanveen /lastfm package to fetch data from LastFm. More information about the barryvanveen/lastfm package at https://github.com/barryvanveen/lastfm.
+It is easy to end up playing the same artists for months. Play-count pages tell you what you already know, and streaming recommendations rarely explain themselves. See [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) for the evidence, target user and requirements.
 
 ## Features
-1. Registration & Login using Laravel Breezer and Inertia
-2. Google Auth Login
-3. Show tracks, albums and artsists from LastFm api
-4. Show dashboard with overview information
-5. Delete and Add new users
-6. SQL Lite Database
 
+- **Discover:** artists similar to your recent favourites that aren't among your top artists, each labelled "Because you listen to ..."
+- **Insights:** how concentrated your listening is, how far you strayed last month, and favourites you've stopped playing
+- **Listen list:** save artists to try and tick them off
+- **Charts:** your top artists, tracks, albums and recent plays
+- **Accounts:** email/password or Google sign-in, with your Last.fm username saved to your profile
 
-## Instructions / How to run this project
-- 1. Clone the project
-- 2. Navigate to the project's root directory using terminal
-- 3. Create `.env` file - `cp .env.example .env`
-- 4. Execute `composer install`
-- 5. Execute `npm install`
-- 6. Set application key - `php artisan key:generate --ansi`
-- 7. Execute migrations and seed data - `php artisan migrate --seed`
-- 8. Start vite server - `npm run dev`
-- 9. Start Artisan server - `php artisan serve`
-- 10. Configure Google cloud Auth Credentials and use your own api keys.
-- 11. Register for LastApi api keys.
-- 12. Update your config/services.php and .env file with your own api keys and secret share codes.
-- 13. composer require barryvanveen/lastfm
+Built with Laravel 11, React, Inertia and MySQL.
 
+## Setup
 
+You need PHP 8.2+, Composer, Node.js, MySQL and a [Last.fm API key](https://www.last.fm/api/account/create).
 
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
 
+Set these in `.env`:
 
-## Demo
-Coming soon...
+| Variable | Purpose |
+|----------|---------|
+| `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Your MySQL database |
+| `LASTFM_API_KEY` | Required for all music data |
+| `LASTFM_DEFAULT_USERNAME` | Optional fallback for users with no saved username |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Optional, for Google sign-in |
 
+Then:
 
+```bash
+php artisan migrate --seed
+php artisan serve
+npm run dev
+```
+
+Open `http://localhost:8000`, register, and add your Last.fm username under **Profile**. No listening history yet? Connect your music player to Last.fm ("scrobbling") first.
+
+## Tests
+
+```bash
+npm run build      # page tests need the built assets
+php artisan test   # uses in-memory SQLite
+```
+
+## Usage limits
+
+Last.fm's [API terms](https://www.last.fm/api/tos) permit non-commercial use only. Get a commercial agreement before charging for this app or running ads.

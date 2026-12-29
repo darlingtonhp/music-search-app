@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\ServiceProvider;
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -133,9 +135,6 @@ return [
     |
     */
 
-    'providers' => [
-        // Other service providers...
-        Barryvanveen\Lastfm\LastfmServiceProvider::class,
-    ],
+    'providers' => ServiceProvider::defaultProviders()->toArray(),
 
 ];

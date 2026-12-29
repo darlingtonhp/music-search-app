@@ -1,185 +1,140 @@
-import { useState } from "react";
-import ApplicationLogo from "@/Components/ApplicationLogo";
-import Dropdown from "@/Components/Dropdown";
-import NavLink from "@/Components/NavLink";
-import ResponsiveNavLink from "@/Components/ResponsiveNavLink";
+import Brand from "@/Components/Brand";
+import {
+  ArrowRightStartOnRectangleIcon,
+  Bars3Icon,
+  BookmarkIcon,
+  ChartBarIcon,
+  MusicalNoteIcon,
+  RectangleStackIcon,
+  SparklesIcon,
+  Squares2X2Icon,
+  UserCircleIcon,
+  UserGroupIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
 import { Link } from "@inertiajs/react";
+import { useState } from "react";
 
-export default function Authenticated({ user, header, children }) {
-  const [showingNavigationDropdown, setShowingNavigationDropdown] =
-    useState(false);
+const NAV_GROUPS = [
+  [
+    null,
+    [["dashboard", "Dashboard", Squares2X2Icon]],
+  ],
+  [
+    "For you",
+    [
+      ["discover", "Discover", SparklesIcon],
+      ["insights", "Insights", ChartBarIcon],
+      ["listen-list.index", "Listen list", BookmarkIcon],
+    ],
+  ],
+  [
+    "Your charts",
+    [
+      ["artist.index", "Artists", UserGroupIcon],
+      ["track.index", "Tracks", MusicalNoteIcon],
+      ["album.index", "Albums", RectangleStackIcon],
+    ],
+  ],
+];
+
+const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400";
+const TOOL = `flex items-center gap-2 rounded-md bg-slate-800 px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-700 ${FOCUS}`;
+
+function Avatar({ user, className }) {
+  return user.avatar ? (
+    <img src={user.avatar} alt="" referrerPolicy="no-referrer" className={`rounded-full object-cover ${className}`} />
+  ) : (
+    <span aria-hidden="true" className={`flex items-center justify-center rounded-full bg-indigo-600 font-semibold text-white ${className}`}>
+      {user.name.charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
+function Sidebar({ user }) {
+  return (
+    <>
+      <div className="flex flex-col items-center gap-2 border-b border-slate-800 px-5 py-6 text-center">
+        <Avatar user={user} className="h-16 w-16 text-2xl" />
+        <p className="w-full truncate text-sm font-semibold uppercase tracking-wide text-slate-200">{user.name}</p>
+        <p className="w-full truncate text-xs text-slate-500">
+          {user.lastfm_username ? `Last.fm: ${user.lastfm_username}` : "No Last.fm username yet"}
+        </p>
+      </div>
+
+      <nav className="space-y-5 p-4">
+        {NAV_GROUPS.map(([heading, items]) => (
+          <div key={heading ?? "main"}>
+            {heading && <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{heading}</p>}
+            {items.map(([name, label, Icon]) => {
+              const active = route().current(name);
+
+              return (
+                <Link
+                  key={name}
+                  href={route(name)}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition ${FOCUS} ${
+                    active ? "bg-slate-800 text-white" : "text-slate-400 hover:bg-slate-800/60 hover:text-white"
+                  }`}
+                >
+                  <Icon aria-hidden="true" className={`h-4 w-4 ${active ? "text-indigo-400" : "text-slate-500"}`} />
+                  {label}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+    </>
+  );
+}
+
+export default function Authenticated({ user, title, subtitle, children }) {
+  const [open, setOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
-      <nav className="bg-white dark:bg-gray-800 border-b border-gray-100 dark:border-gray-700">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-16">
-            <div className="flex">
-              <div className="shrink-0 flex items-center">
-                <Link href="/">
-                  <ApplicationLogo className="block h-9 w-auto fill-current text-gray-800 dark:text-gray-200" />
-                </Link>
-              </div>
+    <div className="min-h-screen bg-slate-950 text-slate-300">
+      <aside
+        className={`fixed inset-y-0 left-0 z-30 w-[250px] flex-col overflow-y-auto bg-slate-900 lg:flex ${open ? "flex" : "hidden"}`}
+      >
+        <div className="flex h-16 shrink-0 items-center justify-between bg-slate-800/60 px-5">
+          <Brand />
+          <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className={`text-slate-400 lg:hidden ${FOCUS}`}>
+            <XMarkIcon className="h-5 w-5" />
+          </button>
+        </div>
+        <Sidebar user={user} />
+      </aside>
 
-              <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                <NavLink
-                  href={route("dashboard")}
-                  active={route().current("dashboard")}
-                >
-                  Dashboard
-                </NavLink>
-                <NavLink
-                  href={route("artist.index")}
-                  active={route().current("artist.index")}
-                >
-                  Artist
-                </NavLink>
-                <NavLink
-                  href={route("track.index")}
-                  active={route().current("track.index")}
-                >
-                  Tracks
-                </NavLink>
-                <NavLink
-                  href={route("album.index")}
-                  active={route().current("album.index")}
-                >
-                  Albums
-                </NavLink>
-              </div>
-            </div>
+      {open && <div className="fixed inset-0 z-20 bg-slate-950/70 lg:hidden" onClick={() => setOpen(false)} />}
 
-            <div className="hidden sm:flex sm:items-center sm:ms-6">
-              <div className="ms-3 relative">
-                <Dropdown>
-                  <Dropdown.Trigger>
-                    <span className="inline-flex rounded-md">
-                      <button
-                        type="button"
-                        className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-300 focus:outline-none transition ease-in-out duration-150"
-                      >
-                        {user.name}
+      <div className="lg:pl-[250px]">
+        <div className="sticky top-0 z-10 flex h-16 items-center justify-between gap-2 bg-slate-900 px-4 shadow-sm shadow-black/30 sm:px-8">
+          <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" className={`${TOOL} lg:invisible`}>
+            <Bars3Icon className="h-5 w-5" />
+          </button>
 
-                        <svg
-                          className="ms-2 -me-0.5 h-4 w-4"
-                          xmlns="http://www.w3.org/2000/svg"
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
-                      </button>
-                    </span>
-                  </Dropdown.Trigger>
-
-                  <Dropdown.Content>
-                    <Dropdown.Link href={route("profile.edit")}>
-                      Profile
-                    </Dropdown.Link>
-                    <Dropdown.Link
-                      href={route("logout")}
-                      method="post"
-                      as="button"
-                    >
-                      Log Out
-                    </Dropdown.Link>
-                  </Dropdown.Content>
-                </Dropdown>
-              </div>
-            </div>
-
-            <div className="-me-2 flex items-center sm:hidden">
-              <button
-                onClick={() =>
-                  setShowingNavigationDropdown(
-                    (previousState) => !previousState
-                  )
-                }
-                className="inline-flex items-center justify-center p-2 rounded-md text-gray-400 dark:text-gray-500 hover:text-gray-500 dark:hover:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-900 focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-900 focus:text-gray-500 dark:focus:text-gray-400 transition duration-150 ease-in-out"
-              >
-                <svg
-                  className="h-6 w-6"
-                  stroke="currentColor"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    className={
-                      !showingNavigationDropdown ? "inline-flex" : "hidden"
-                    }
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                  <path
-                    className={
-                      showingNavigationDropdown ? "inline-flex" : "hidden"
-                    }
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            </div>
+          <div className="flex items-center gap-2">
+            <Link href={route("profile.edit")} className={TOOL}>
+              <UserCircleIcon aria-hidden="true" className="h-5 w-5" />
+              <span className="hidden sm:inline">Profile</span>
+            </Link>
+            <Link href={route("logout")} method="post" as="button" className={TOOL}>
+              <ArrowRightStartOnRectangleIcon aria-hidden="true" className="h-5 w-5" />
+              <span className="sr-only sm:not-sr-only">Log out</span>
+            </Link>
           </div>
         </div>
 
-        <div
-          className={
-            (showingNavigationDropdown ? "block" : "hidden") + " sm:hidden"
-          }
-        >
-          <div className="pt-2 pb-3 space-y-1">
-            <ResponsiveNavLink
-              href={route("dashboard")}
-              active={route().current("dashboard")}
-            >
-              Dashboard
-            </ResponsiveNavLink>
-          </div>
-
-          <div className="pt-4 pb-1 border-t border-gray-200 dark:border-gray-600">
-            <div className="px-4">
-              <div className="font-medium text-base text-gray-800 dark:text-gray-200">
-                {user.name}
-              </div>
-              <div className="font-medium text-sm text-gray-500">
-                {user.email}
-              </div>
-            </div>
-
-            <div className="mt-3 space-y-1">
-              <ResponsiveNavLink href={route("profile.edit")}>
-                Profile
-              </ResponsiveNavLink>
-              <ResponsiveNavLink
-                method="post"
-                href={route("logout")}
-                as="button"
-              >
-                Log Out
-              </ResponsiveNavLink>
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      {header && (
-        <header className="bg-white dark:bg-gray-800 shadow">
-          <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-            {header}
-          </div>
-        </header>
-      )}
-
-      <main>{children}</main>
+        <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-8">
+          <header>
+            <h1 className="text-2xl font-bold text-slate-200">{title}</h1>
+            {subtitle && <p className="mt-1 text-slate-400">{subtitle}</p>}
+          </header>
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

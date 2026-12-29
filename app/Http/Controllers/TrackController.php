@@ -2,86 +2,53 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Track;
-use App\Http\Requests\StoreTrackRequest;
-use App\Http\Requests\UpdateTrackRequest;
-use Barryvanveen\Lastfm\Lastfm;
-
+use App\Http\Controllers\Concerns\InteractsWithLastfm;
+use Illuminate\Http\Request;
+use Throwable;
 
 class TrackController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    protected $lastfm;
+    use InteractsWithLastfm;
 
-    public function __construct(Lastfm $lastfm)
+    public function index(Request $request)
     {
-        $this->lastfm = $lastfm;
-    }
+        $validated = $request->validate([
+            'username' => ['nullable', 'string', 'max:100'],
+            'limit' => ['nullable', 'integer', 'min:1', 'max:50'],
+        ]);
 
-    public function index()
-    {
-        try {
-            // Get top tracks from Last.fm API using the package
-            $topTracks = $this->lastfm->userTopTracks('darlingtonhp')->get();
+        $username = $this->username($request);
+        $limit = (int) ($validated['limit'] ?? 20);
 
-            // Return an Inertia response with the track data
-            return inertia('Track/Index', ['user' => auth()->user(), 'tracks' => $topTracks]);
-        } catch (\Exception $e) {
-            // Handle exceptions
-            return inertia('Error', ['message' => 'Failed to fetch tracks from Last.fm']);
+        $props = [
+            'filters' => [
+                'username' => $username,
+                'limit' => $limit,
+            ],
+            'tracks' => [],
+            'error' => null,
+            'hasApiKey' => filled(config('lastfm.api_key')),
+        ];
+
+        if (! $props['hasApiKey']) {
+            $props['error'] = 'Set LASTFM_API_KEY in your .env file to fetch data.';
+
+            return inertia('Track/Index', $props);
         }
-    }
 
+        if ($username === '') {
+            return inertia('Track/Index', $props);
+        }
 
+        try {
+            $props['tracks'] = $this->normalizeTracks(
+                $this->lastfm()->userTopTracks($username)->limit($limit)->get()
+            );
+        } catch (Throwable $exception) {
+            report($exception);
+            $props['error'] = 'Unable to fetch tracks from Last.fm right now.';
+        }
 
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreTrackRequest $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Track $track)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Track $track)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateTrackRequest $request, Track $track)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Track $track)
-    {
-        //
+        return inertia('Track/Index', $props);
     }
 }

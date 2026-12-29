@@ -1,39 +1,19 @@
-import Pagination from "@/Components/Pagination";
-import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
+import { ChartPage, plays, TileGrid } from "@/Components/Music";
 
-import { Head, Link, usePage } from "@inertiajs/react"; // Changed from "@inertiajs/react";
-import TableHeading from "@/Components/TableHeading";
-
-export default function Index({ albums }) {
-  // Removed unnecessary auth prop
-
-  const { auth } = usePage(); // Retrieve auth user from usePage hook
-
+export default function Index({ auth, albums = [], filters = {}, error = null, hasApiKey = true }) {
   return (
-    <AuthenticatedLayout user={auth.user}>
-      <Head title="Albums" />
-      <table>
-        <thead>
-          <tr>
-            <th>Album Name</th>
-            <th>Artist</th>
-            <th>Release Date</th>
-          </tr>
-        </thead>
-        <tbody>
-          {albums.data.map((album) => (
-            <tr key={album.id}>
-              {" "}
-              {/* Assuming each album has a unique id */}
-              <td>{album.name}</td>{" "}
-              {/* Assuming the property names are name, artist, and releaseDate */}
-              <td>{album.artist}</td>
-              <td>{album.releaseDate}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <Pagination links={albums.meta.links} />
-    </AuthenticatedLayout>
+    <ChartPage
+      auth={auth}
+      title="Top Albums"
+      subtitle="The records you've had on repeat."
+      action={route("album.index")}
+      filters={filters}
+      error={error}
+      hasApiKey={hasApiKey}
+      hasResults={albums.length > 0}
+      prompt="Enter a Last.fm username to view top albums."
+    >
+      <TileGrid items={albums} detail={(album) => [album.artist, plays(album)].filter(Boolean).join(" · ")} />
+    </ChartPage>
   );
 }

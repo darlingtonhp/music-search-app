@@ -1,26 +1,24 @@
-import React from "react";
-import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import Pagination from "@/Components/Pagination";
-export default function ArtistIndex({ topArtists, error }) {
-  return (
-    <AuthenticatedLayout
-      header={
-        <h2 className="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
-          Top Artists
-        </h2>
-      }
-    >
-      <Head title="Top Artists" />
+import { ChartPage, plays, TileGrid } from "@/Components/Music";
 
-      <div className="py-12">
-        <ul>
-          {error && <li>{error}</li>}
-          {topArtists.map((artist, index) => (
-            <li key={index}>{artist.name}</li>
-          ))}
-        </ul>
-      </div>
-      <Pagination links={topArtists.meta.links} />
-    </AuthenticatedLayout>
+export default function Index({ auth, artists = [], filters = {}, error = null, hasApiKey = true }) {
+  return (
+    <ChartPage
+      auth={auth}
+      title="Top Artists"
+      subtitle="Who you keep coming back to."
+      action={route("artist.index")}
+      filters={filters}
+      error={error}
+      hasApiKey={hasApiKey}
+      hasResults={artists.length > 0}
+      prompt="Enter a Last.fm username to view top artists."
+    >
+      <TileGrid
+        items={artists}
+        detail={(artist) =>
+          artist.listeners > 0 ? `${plays(artist)} · ${artist.listeners.toLocaleString("en-US")} listeners` : plays(artist)
+        }
+      />
+    </ChartPage>
   );
 }

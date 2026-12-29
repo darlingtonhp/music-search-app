@@ -15,9 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('artist');
-            $table->string('album');
-            $table->integer('duration');
-            $table->timestamps();
+            $table->string('album')->nullable();
+            $table->unsignedInteger('duration')->nullable();
             $table->timestamps();
         });
     }

@@ -1,11 +1,12 @@
 <?php
 
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\GoogleAuthController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\TrackController;
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\ArtistController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DiscoveryController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SavedArtistController;
+use App\Http\Controllers\TrackController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -13,10 +14,15 @@ Route::redirect('/', '/dashboard');
 
 Route::middleware(["auth", "verified"])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-    Route::resource('track',  TrackController::class);
-    Route::get('track/my-tracks', [TrackController::class, 'myTracks'])->name('track.myTracks');
-    Route::resource('album',  AlbumController::class);
-    Route::resource('artist', ArtistController::class);
+    Route::get('/track', [TrackController::class, 'index'])->name('track.index');
+    Route::get('/album', [AlbumController::class, 'index'])->name('album.index');
+    Route::get('/artist', [ArtistController::class, 'index'])->name('artist.index');
+
+    Route::get('/discover', [DiscoveryController::class, 'discover'])->name('discover');
+    Route::get('/insights', [DiscoveryController::class, 'insights'])->name('insights');
+    Route::resource('listen-list', SavedArtistController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->parameters(['listen-list' => 'savedArtist']);
 });
 
 Route::middleware('auth')->group(function () {
@@ -24,8 +30,5 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
-
-Route::get('auth', [GoogleAuthController::class, 'redirectToAuth']);
-Route::get('auth/callback', [GoogleAuthController::class, 'handleAuthCallback'])->name('google.callback');
 
 require __DIR__ . '/auth.php';
