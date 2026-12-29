@@ -49,9 +49,17 @@ The client is bound (not as a singleton) by the package's auto-discovered servic
 
 These do not use the package client. [ListeningHistory](app/Services/ListeningHistory.php) calls Last.fm through Laravel's `Http` facade, caching responses for an hour, and [Recommender](app/Services/Recommender.php) holds the suggestion and repetition logic. Add new analysis there, not in controllers. `saved_artists` rows are always reached through `$request->user()->savedArtists()`, which is what keeps lists private.
 
+### AI features
+
+[Claude](app/Services/Claude.php) is the only code that calls the Anthropic API (settings in `config/ai.php`); tests mock it. [MusicAssistant](app/Services/MusicAssistant.php) builds the prompts and checks suggested artists against Last.fm. [AskController](app/Http/Controllers/AskController.php) enforces the per-user daily limit, so route new AI actions through its `run` method.
+
+### Scheduled email
+
+`php artisan digest:send` runs Mondays at 08:00 (needs `php artisan schedule:work` or cron, and real `MAIL_*` settings).
+
 ### Database
 
-Only the framework tables, `users` and `saved_artists` are in use. The `Track`, `Artist` and `Album` models, their factories, migrations and `Store*`/`Update*` form requests are unused scaffolding, and their schemas do not match the model `$fillable` lists.
+Only the framework tables, `users`, `saved_artists` and `insight_snapshots` are in use. The `Track`, `Artist` and `Album` models, their factories, migrations and `Store*`/`Update*` form requests are unused scaffolding, and their schemas do not match the model `$fillable` lists.
 
 ### Auth
 

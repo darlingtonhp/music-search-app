@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\InteractsWithLastfm;
 use App\Services\Recommender;
+use App\Services\Trends;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Response;
@@ -15,12 +16,28 @@ class DiscoveryController extends Controller
 
     public function discover(Request $request, Recommender $recommender): Response
     {
-        return $this->page($request, 'Discover/Index', 'suggestions', [], fn (string $username) => $recommender->discover($username));
+        return $this->page($request, 'Discover/Index', 'results', ['artists' => [], 'tracks' => []], fn (string $username) => [
+            'artists' => $recommender->discover($username),
+            'tracks' => $recommender->discoverTracks($username),
+        ]);
     }
 
-    public function insights(Request $request, Recommender $recommender): Response
+    public function insights(Request $request, Recommender $recommender, Trends $trends): Response
     {
-        return $this->page($request, 'Insights/Index', 'insights', null, fn (string $username) => $recommender->insights($username));
+        $user = $request->user();
+
+        $response = $this->page($request, 'Insights/Index', 'insights', null, function (string $username) use ($recommender, $trends, $user) {
+            $insights = $recommender->insights($username);
+
+            // Looking up someone else must not end up in your own trend.
+            if ($insights !== null && $username === $user->lastfm_username) {
+                $trends->record($user, $insights);
+            }
+
+            return $insights;
+        });
+
+        return $response->with('trend', $this->username($request) === $user->lastfm_username ? $trends->weekly($user) : []);
     }
 
     private function page(Request $request, string $component, string $prop, mixed $empty, Closure $load): Response

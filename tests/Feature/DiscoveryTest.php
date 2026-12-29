@@ -53,9 +53,9 @@ class DiscoveryTest extends TestCase
 
         $this->actingAs($this->listener())->get('/discover')->assertInertia(fn (Assert $page) => $page
             ->component('Discover/Index')
-            ->has('suggestions', 1)
-            ->where('suggestions.0.name', 'New Band')
-            ->where('suggestions.0.because', ['Current Act']));
+            ->has('results.artists', 1)
+            ->where('results.artists.0.name', 'New Band')
+            ->where('results.artists.0.because', ['Current Act']));
     }
 
     public function test_insights_report_repetition_and_forgotten_favourites(): void

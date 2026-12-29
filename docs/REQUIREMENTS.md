@@ -22,12 +22,20 @@ Someone who already scrobbles to Last.fm (from Spotify, Apple Music or a desktop
 | F4 | see how repetitive my listening is | Share of all-time plays held by my top 10 artists; share of last month's plays outside my all-time top 50 | Done |
 | F5 | rediscover favourites I've dropped | Up to 10 artists from my all-time top 50 with no plays in the last 3 months | Done |
 | F6 | keep a list of artists to try | Save from Discover or Insights, tick off as listened, remove; private to my account; no duplicates | Done |
+| F7 | ask for music in my own words | AI suggestions with a reason and a starting song; artists unknown to Last.fm or already played are dropped | Done |
+| F8 | read a portrait of my taste | AI summary based on artist names and play counts; refreshed at most daily | Done |
+| F9 | get songs, not just artists | Songs similar to my recent top tracks, by artists outside my history, one per artist | Done |
+| F10 | see whether I am breaking out of a rut | One Insights reading per day for my saved account; shown week by week for 8 weeks | Done |
+| F11 | have saved artists ticked off for me | Marked when played after saving (checks the latest 200 plays); unticking by hand sticks | Done |
+| F12 | get a weekly email | Opt-in; three new artists and one forgotten favourite | Done |
 
 ## Non-functional requirements
 
 - A Last.fm failure shows a message and does not break the page.
 - Discover and Insights cache Last.fm responses for one hour to limit API calls.
 - Saved links must be HTTPS.
+- AI features send the request and artist play counts to Anthropic, never the user's name or email, and the page says so.
+- Each user has a daily allowance of AI requests (`AI_DAILY_LIMIT`), because every request costs money.
 
 ## Constraints
 
@@ -37,9 +45,7 @@ Someone who already scrobbles to Last.fm (from Spotify, Apple Music or a desktop
 
 ## Later candidates
 
-Not built. Validate the core idea with a few real listeners before choosing.
+Not built. Validate the core idea with a few real listeners first.
 
-- Weekly email with three new artists and one forgotten favourite.
-- Trend of the Insights figures over time, to show whether the rut is breaking.
-- Mark saved artists as listened automatically from recent plays.
-- Track-level suggestions using `track.getSimilar`.
+- Follow-up questions on the Ask page.
+- Playlist export to a streaming service.

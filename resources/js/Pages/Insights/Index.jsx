@@ -13,7 +13,7 @@ function Stat({ value, label }) {
   );
 }
 
-export default function Index({ auth, username, insights, savedNames = [], error }) {
+export default function Index({ auth, username, insights, savedNames = [], trend = [], error }) {
   return (
     <DiscoveryShell
       auth={auth}
@@ -34,6 +34,35 @@ export default function Index({ auth, username, insights, savedNames = [], error
               label="of your plays last month went to artists outside your all-time top 50"
             />
           </div>
+
+          <Card title="Week by week">
+            {trend.length < 2 ? (
+              <p className="text-sm text-slate-400">
+                Come back next week. A reading is saved when you open this page, for your own Last.fm account.
+              </p>
+            ) : (
+              <table className="w-full text-sm">
+                <thead className="text-left text-slate-500">
+                  <tr>
+                    <th className="pb-2 font-medium">Week of</th>
+                    <th className="pb-2 text-right font-medium">Top 10 share</th>
+                    <th className="pb-2 text-right font-medium">Outside favourites</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5 tabular-nums">
+                  {trend.map((week) => (
+                    <tr key={week.date}>
+                      <td className="py-2">{week.date}</td>
+                      <td className="py-2 text-right">{week.topTenShare}%</td>
+                      <td className="py-2 text-right">
+                        {week.explorationShare === null ? "-" : `${week.explorationShare}%`}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </Card>
 
           <Card title="Forgotten favourites">
             <p className="mb-3 text-sm text-slate-400">In your all-time top 50, but not played in the last 3 months.</p>

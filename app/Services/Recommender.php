@@ -51,6 +51,27 @@ class Recommender
     }
 
     /**
+     * Songs similar to recent favourites, by artists the user hasn't played much.
+     */
+    public function discoverTracks(string $username, int $limit = 10): array
+    {
+        $known = $this->names($this->history->topArtists($username, 'overall', 1000))->flip();
+        $tracks = [];
+
+        foreach ($this->history->topTracks($username, '3month', self::SEEDS) as $seed) {
+            foreach ($this->history->similarTracks($seed['artist'], $seed['name'], 20) as $similar) {
+                if (! $known->has(mb_strtolower($similar['artist']))) {
+                    $key = mb_strtolower($similar['artist'].'|'.$similar['name']);
+                    $tracks[$key] ??= $similar + ['because' => "{$seed['name']} by {$seed['artist']}"];
+                }
+            }
+        }
+
+        // One song per artist keeps the list varied.
+        return collect($tracks)->unique('artist')->take($limit)->values()->all();
+    }
+
+    /**
      * How repetitive the user's listening is, and which favourites they have drifted from.
      * Returns null when there is no history to analyse.
      */

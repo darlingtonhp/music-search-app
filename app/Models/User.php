@@ -23,7 +23,7 @@ class User extends Authenticatable
         'password',
         'google_id',
         'avatar',
-        'lastfm_username',
+        'lastfm_username', 'weekly_digest',
     ];
 
     /**
@@ -47,6 +47,11 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function insightSnapshots(): HasMany
+    {
+        return $this->hasMany(InsightSnapshot::class);
     }
 
     public function savedArtists(): HasMany

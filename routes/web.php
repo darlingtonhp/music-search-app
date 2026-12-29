@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\ArtistController;
+use App\Http\Controllers\AskController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DiscoveryController;
 use App\Http\Controllers\ProfileController;
@@ -18,6 +19,9 @@ Route::middleware(["auth", "verified"])->group(function () {
     Route::get('/album', [AlbumController::class, 'index'])->name('album.index');
     Route::get('/artist', [ArtistController::class, 'index'])->name('artist.index');
 
+    Route::get('/ask', [AskController::class, 'index'])->name('ask');
+    Route::post('/ask', [AskController::class, 'store'])->name('ask.store');
+    Route::post('/ask/profile', [AskController::class, 'profile'])->name('ask.profile');
     Route::get('/discover', [DiscoveryController::class, 'discover'])->name('discover');
     Route::get('/insights', [DiscoveryController::class, 'insights'])->name('insights');
     Route::resource('listen-list', SavedArtistController::class)

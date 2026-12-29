@@ -4,6 +4,7 @@ import {
   Bars3Icon,
   BookmarkIcon,
   ChartBarIcon,
+  ChatBubbleLeftRightIcon,
   MusicalNoteIcon,
   RectangleStackIcon,
   SparklesIcon,
@@ -23,6 +24,7 @@ const NAV_GROUPS = [
   [
     "For you",
     [
+      ["ask", "Ask AI", ChatBubbleLeftRightIcon],
       ["discover", "Discover", SparklesIcon],
       ["insights", "Insights", ChartBarIcon],
       ["listen-list.index", "Listen list", BookmarkIcon],

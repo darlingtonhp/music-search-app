@@ -12,6 +12,7 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
         name: user.name,
         email: user.email,
         lastfm_username: user.lastfm_username ?? '',
+        weekly_digest: Boolean(user.weekly_digest),
     });
 
     const submit = (e) => {
@@ -75,6 +76,16 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
 
                     <InputError className="mt-2" message={errors.lastfm_username} />
                 </div>
+
+                <label className="flex items-center gap-3 text-sm text-slate-300">
+                    <input
+                        type="checkbox"
+                        checked={data.weekly_digest}
+                        onChange={(e) => setData('weekly_digest', e.target.checked)}
+                        className="rounded border-slate-600 bg-slate-900 text-indigo-600 focus:ring-indigo-500"
+                    />
+                    Weekly email with new artists and a forgotten favourite
+                </label>
 
                 {mustVerifyEmail && user.email_verified_at === null && (
                     <div>
