@@ -42,9 +42,13 @@ export default function Index({ auth, username, results = {}, savedNames = [], e
             {tracks.map((track) => (
               <li key={`${track.artist}-${track.name}`} className="flex items-center gap-4 py-3">
                 <Cover name={track.artist} />
-                <div className="min-w-0 flex-1">
-                  <Title name={`${track.name} by ${track.artist}`} url={track.url} />
-                  <p className="truncate text-sm text-slate-400">Because you play {track.because}</p>
+                {/* Song names are long, so these lines wrap instead of using the truncating Title. */}
+                <div className="min-w-0 flex-1 break-words">
+                  <a href={track.url} target="_blank" rel="noreferrer" className="font-medium text-white hover:underline">
+                    {track.name}
+                  </a>
+                  <p className="text-sm text-slate-300">{track.artist}</p>
+                  <p className="text-sm text-slate-400">Because you play {track.because}</p>
                 </div>
                 <SaveButton
                   artist={{ name: track.artist }}
